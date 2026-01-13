@@ -10,6 +10,7 @@ WORKDIR /app
 
 # Install Python deps
 COPY requirements.txt .
+COPY org.csv .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy app

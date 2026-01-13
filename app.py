@@ -1,5 +1,6 @@
 import os
 import subprocess
+import csv
 from flask import Flask, render_template, request, send_file, redirect, url_for, flash
 
 app = Flask(__name__)
@@ -8,6 +9,31 @@ app.secret_key = os.environ.get(
 )  # for flash messages
 
 OUT_PNG = "/tmp/org.png"
+
+CSV_PATH = os.path.join(os.path.dirname(__file__), "org.csv")
+
+
+def read_org_csv(path: str = CSV_PATH) -> list[dict[str, str]]:
+    """Read org.csv with headers Name, Title, Reports To (case-insensitive) and return rows."""
+    rows: list[dict[str, str]] = []
+
+    if not os.path.exists(path):
+        return rows
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for r in reader:
+            name = (r.get("Name") or r.get("name") or "").strip()
+            title = (r.get("Title") or r.get("title") or "").strip()
+            reports_to = (
+                r.get("Reports To") or r.get("reports to") or r.get("ReportsTo") or ""
+            ).strip()
+            if not name and not title and not reports_to:
+                continue
+            rows.append({"name": name, "title": title, "reports_to": reports_to})
+
+    return rows
+
 
 DEFAULT_DOT = r"""digraph Org {
     rankdir=BT;
@@ -103,7 +129,10 @@ def index():
     image_url = (
         url_for("image") + f"?v={int(os.path.getmtime(OUT_PNG))}" if has_image else None
     )
-    return render_template("index.html", dot_text=DEFAULT_DOT, image_url=image_url)
+    rows = read_org_csv()
+    return render_template(
+        "index.html", dot_text=DEFAULT_DOT, image_url=image_url, rows=rows
+    )
 
 
 @app.post("/process")
@@ -152,4 +181,4 @@ def download():
 
 if __name__ == "__main__":
     # 0.0.0.0 so it's reachable outside the container
-    app.run(host="0.0.0.0", port=8000, debug=False)
+    app.run(host="0.0.0.0", port=8000, debug=True)

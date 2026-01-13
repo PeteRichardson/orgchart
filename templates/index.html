@@ -47,6 +47,51 @@
             padding: 10px;
             margin: 12px 0;
         }
+
+        .layout {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .left {
+            flex: 1 1 55%;
+            min-width: 520px;
+        }
+
+        .right {
+            flex: 1 1 45%;
+            min-width: 420px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f5f5f5;
+            position: sticky;
+            top: 0;
+        }
+
+        .tablewrap {
+            max-height: 520px;
+            overflow: auto;
+            border: 1px solid #ddd;
+        }
+
+        .cell-input {
+            width: 100%;
+            box-sizing: border-box;
+        }
     </style>
 </head>
 
@@ -64,16 +109,50 @@
     {% endwith %}
 
     <form action="/process" method="post">
-        <label for="dot_text"><strong>DOT input</strong></label><br />
-        <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
+        <div class="layout">
+            <div class="left">
+                <strong>Org table (editable)</strong>
+                <div class="tablewrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width: 30%">Name</th>
+                                <th style="width: 35%">Title</th>
+                                <th style="width: 35%">Reports To</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in rows %}
+                            <tr>
+                                <td><input class="cell-input" name="name" value="{{ r.name }}" /></td>
+                                <td><input class="cell-input" name="title" value="{{ r.title }}" /></td>
+                                <td><input class="cell-input" name="reports_to" value="{{ r.reports_to }}" /></td>
+                            </tr>
+                            {% endfor %}
 
-        <div class="row buttons">
-            <button type="submit">Process</button>
+                            {% for _ in range(10) %}
+                            <tr>
+                                <td><input class="cell-input" name="name" value="" /></td>
+                                <td><input class="cell-input" name="title" value="" /></td>
+                                <td><input class="cell-input" name="reports_to" value="" /></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-            <!-- Download is a GET so browsers treat it naturally -->
-            <a href="/download">
-                <button type="button">Download</button>
-            </a>
+            <div class="right">
+                <label for="dot_text"><strong>DOT input</strong></label><br />
+                <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
+
+                <div class="row buttons">
+                    <button type="submit">Process</button>
+                    <a href="/download">
+                        <button type="button">Download</button>
+                    </a>
+                </div>
+            </div>
         </div>
     </form>
 
