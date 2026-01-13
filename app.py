@@ -35,6 +35,82 @@ def read_org_csv(path: str = CSV_PATH) -> list[dict[str, str]]:
     return rows
 
 
+def dot_escape(s: str) -> str:
+    """
+    Escape text for safe use inside DOT quoted strings and HTML-like labels.
+    """
+    return (
+        s.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+def generate_dot_from_table(rows: list[dict[str, str]]) -> str:
+    """
+    Generate DOT text from Org Table rows.
+
+    Each row dict must contain:
+      - name
+      - title
+      - reports_to
+    """
+
+    dot = ""
+
+    # 1. Static header
+    dot += """digraph Org {
+    rankdir=BT;
+    ranksep=1.0;
+    nodesep=0.6;
+    edge [arrowhead=none];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#f8f9fa"
+    ];
+
+"""
+
+    # 2. Node definitions
+    for r in rows:
+        name = r.get("name", "").strip()
+        title = r.get("title", "").strip()
+
+        if not name:
+            continue
+
+        # Allow multi-line titles (split by newline)
+        title_lines = [t.strip() for t in title.splitlines() if t.strip()]
+        title_html = "<BR/>".join(dot_escape(t) for t in title_lines)
+
+        label = f"<<B>{dot_escape(name)}</B>"
+        if title_html:
+            label += f"<BR/>{title_html}"
+        label += ">"
+
+        dot += f'    "{dot_escape(name)}" [label={label}];\n'
+
+    dot += "\n"
+
+    # 3. Edge definitions
+    for r in rows:
+        name = r.get("name", "").strip()
+        reports_to = r.get("reports_to", "").strip()
+
+        if not name or not reports_to:
+            continue
+
+        dot += f'    "{dot_escape(name)}" -> "{dot_escape(reports_to)}";\n'
+
+    # 4. Footer
+    dot += "}\n"
+
+    return dot
+
+
 DEFAULT_DOT = r"""digraph Org {
     rankdir=BT;
     ranksep=1.0;
@@ -137,15 +213,65 @@ def index():
 
 @app.post("/process")
 def process():
-    dot_text = request.form.get("dot_text", "")
+    # 1. Read rows from the editable table
+    names = request.form.getlist("name")
+    titles = request.form.getlist("title")
+    reports = request.form.getlist("reports_to")
+
+    rows: list[dict[str, str]] = []
+    for i in range(max(len(names), len(titles), len(reports))):
+        name = (names[i] if i < len(names) else "").strip()
+        title = (titles[i] if i < len(titles) else "").strip()
+        reports_to = (reports[i] if i < len(reports) else "").strip()
+
+        # skip fully empty rows
+        if not name and not title and not reports_to:
+            continue
+
+        rows.append(
+            {
+                "name": name,
+                "title": title,
+                "reports_to": reports_to,
+            }
+        )
+
+    if not rows:
+        flash("No rows found in Org Table.")
+        return render_template(
+            "index.html",
+            dot_text=DEFAULT_DOT,
+            image_url=None,
+            rows=[],
+        )
+
+    # 2. Generate DOT from the table
+    dot_text = generate_dot_from_table(rows)
+
+    # 3. Run Graphviz
     try:
         run_dot(dot_text)
     except Exception as e:
         flash(f"dot failed: {e}")
-        # Re-render with user's text so they can fix it
-        return render_template("index.html", dot_text=dot_text, image_url=None), 400
+        return render_template(
+            "index.html",
+            dot_text=dot_text,
+            image_url=None,
+            rows=rows,
+        ), 400
 
-    return redirect(url_for("result"))
+    # 4. Show result
+    has_image = os.path.exists(OUT_PNG)
+    image_url = (
+        url_for("image") + f"?v={int(os.path.getmtime(OUT_PNG))}" if has_image else None
+    )
+
+    return render_template(
+        "index.html",
+        dot_text=dot_text,
+        image_url=image_url,
+        rows=rows,
+    )
 
 
 @app.get("/result")
