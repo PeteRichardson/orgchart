@@ -10,18 +10,73 @@ app.secret_key = os.environ.get(
 OUT_PNG = "/tmp/org.png"
 
 DEFAULT_DOT = r"""digraph Org {
-  rankdir=BT;
-  node [shape=box, style="rounded,filled", fillcolor="#f8f9fa"];
-  edge [arrowhead=none];
+    rankdir=BT;
+    ranksep=1.0;
+    nodesep=0.6;
+    edge [arrowhead=none];
 
-  Alice [label=<<B>Alice</B><BR/>CEO>];
-  Bob   [label=<<B>Bob</B><BR/>VP Eng>];
-  Carol [label=<<B>Carol</B><BR/>VP Sales>];
-  Dave  [label=<<B>Dave</B><BR/>Eng Manager>];
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#f8f9fa"
+    ];
 
-  Bob   -> Alice;
-  Carol -> Alice;
-  Dave  -> Bob;
+    "Jane Smith" [label=<<B>Jane Smith</B><BR/>VP Marketing>];
+    "Owen Hart" [label=<<B>Owen Hart</B><BR/>Marketing Ops Lead>];
+    "Priya Raman" [label=<<B>Priya Raman</B><BR/>Deputy Director>];
+    "Victor Okafor" [label=<<B>Victor Okafor</B><BR/>Deputy Director>];
+    "Lena Fischer" [label=<<B>Lena Fischer</B><BR/>Director<BR/>Marketing Incentives>];
+    "Marcus Bell" [label=<<B>Marcus Bell</B><BR/>Director<BR/>Communications>];
+    "Hannah Park" [label=<<B>Tracy Gnadinge</B><BR/>Website Lead>];
+    "Rosa Delgado-Lynch" [label=<<B>Rosa Delgado-Lynch</B><BR/>Events Lead>];
+     
+    "Grace Holloway" [label=<<B>Grace Holloway</B><BR/>Deputy Director<BR/>Marketing Incentives>];
+    "Nina Castellano" [label=<<B>Nina Castellano</B><BR/>Sr Marketing Manager>];
+    "Ruth Abbott" [label=<<B>Ruth Abbott</B><BR/>Marketing Manager>];
+    "Tom Becker" [label=<<B>Tom Becker</B><BR/>Website Design>];
+    "Ken Nakamura" [label=<<B>Ken Nakamura</B><BR/>Web Backend Dev>];
+    "Ivy Marsh" [label=<<B>Ivy Marsh</B><BR/>Web Frontend Dev>];
+    "Claire Dunn" [label=<<B>Claire Dunn</B><BR/>Communications Manager>];
+    "Maya Ortiz" [label=<<B>Maya Ortiz</B><BR/>Marketing Manager>];
+    "Zoe Lambert" [label=<<B>Zoe Lambert</B><BR/>Marketing Manager>];
+    "Ella Montgomery" [label=<<B>Ella Montgomery</B><BR/>Designer>];
+    "Paige Whitman" [label=<<B>Paige Whitman</B><BR/>Marketing Manager>];
+    "Leo Navarro" [label=<<B>Leo Navarro</B><BR/>Marketing Ops>];
+    "Wei Chen" [label=<<B>Wei Chen</B><BR/>Marketing Ops>];
+    "Amy Foster" [label=<<B>Amy Foster</B><BR/>Marketing Manager>];
+    "Tara Whitfield-Morgan" [label=<<B>Tara Whitfield-Morgan</B><BR/>Marketing Manager>];
+    "Ryan Gallagher" [label=<<B>Ryan Gallagher</B><BR/>Writer/Editor>];
+    "Beth Carver" [label=<<B>Beth Carver</B><BR/>Writer/Editor>];
+    "Iris Sullivan" [label=<<B>Iris Sullivan</B><BR/>Social Media Manager>];
+    "Noah Pritchard" [label=<<B>Noah Pritchard</B><BR/>Events Manager>];
+    
+    "Owen Hart"	-> "Jane Smith";
+    "Priya Raman" -> "Jane Smith";
+    "Victor Okafor" -> "Jane Smith";
+    "Lena Fischer" -> "Jane Smith";
+    "Marcus Bell" -> "Jane Smith";
+    "Hannah Park" -> "Jane Smith";
+    "Rosa Delgado-Lynch" -> "Jane Smith";
+     
+    "Grace Holloway" -> "Lena Fischer";
+    "Nina Castellano" -> "Lena Fischer";
+    "Ruth Abbott" -> "Lena Fischer";
+    "Tom Becker" -> "Hannah Park";
+    "Ken Nakamura" -> "Hannah Park";
+    "Ivy Marsh" -> "Hannah Park";
+    "Claire Dunn" -> "Marcus Bell";
+    "Maya Ortiz" -> "Grace Holloway";
+    "Zoe Lambert" -> "Grace Holloway";
+    "Ella Montgomery" -> "Priya Raman";
+    "Paige Whitman" -> "Priya Raman";
+    "Leo Navarro" -> "Owen Hart";
+    "Wei Chen" -> "Owen Hart";
+    "Amy Foster" -> "Nina Castellano";
+    "Tara Whitfield-Morgan" -> "Nina Castellano";
+    "Ryan Gallagher" -> "Victor Okafor";
+    "Beth Carver" -> "Victor Okafor";
+    "Iris Sullivan" -> "Victor Okafor";
+    "Noah Pritchard" -> "Rosa Delgado-Lynch";
 }
 """
 
