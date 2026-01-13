@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset="utf-8" />
+    <title>Org Chart Generator</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 24px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 260px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        .row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin: 12px 0;
+        }
+
+        .buttons form {
+            margin: 0;
+        }
+
+        .preview {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid #ddd;
+        }
+
+        img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            padding: 8px;
+            background: #fff;
+        }
+
+        .flash {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            padding: 10px;
+            margin: 12px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Org Chart Generator (DOT → PNG)</h1>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="flash">
+        {% for msg in messages %}
+        <div>{{ msg }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <form action="/process" method="post">
+        <label for="dot_text"><strong>DOT input</strong></label><br />
+        <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
+
+        <div class="row buttons">
+            <button type="submit">Process</button>
+
+            <!-- Download is a GET so browsers treat it naturally -->
+            <a href="/download">
+                <button type="button">Download</button>
+            </a>
+        </div>
+    </form>
+
+    <div class="preview">
+        <h2>Preview</h2>
+        {% if image_url %}
+        <img src="{{ image_url }}" alt="Org chart preview" />
+        {% else %}
+        <div>(No image yet — click “Process”.)</div>
+        {% endif %}
+    </div>
+</body>
+
+</html>
