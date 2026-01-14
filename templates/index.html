@@ -10,6 +10,10 @@
             margin: 24px;
         }
 
+        .page-title {
+            text-align: center;
+        }
+
         textarea {
             width: 100%;
             height: 260px;
@@ -111,7 +115,7 @@
 </head>
 
 <body>
-    <h1>Org Chart Generator (DOT → PNG)</h1>
+    <h1 class="page-title">Marketing Org Chart Generator</h1>
 
     {% with messages = get_flashed_messages() %}
     {% if messages %}
@@ -122,6 +126,18 @@
     </div>
     {% endif %}
     {% endwith %}
+
+
+    <div class="preview">
+        {% if image_url %}
+        <img id="preview_img" src="{{ image_url }}" alt="Org chart preview" />
+        {% else %}
+        <div>(No image yet — click “Process”.)</div>
+        {% endif %}
+    </div>
+
+    <hr>
+
 
     <form action="/process" method="post">
         <div class="layout">
@@ -173,15 +189,6 @@
             </div>
         </div>
     </form>
-
-    <div class="preview">
-        <h2>Preview</h2>
-        {% if image_url %}
-        <img id="preview_img" src="{{ image_url }}" alt="Org chart preview" />
-        {% else %}
-        <div>(No image yet — click “Process”.)</div>
-        {% endif %}
-    </div>
 
     <div id="dot_container" style="display: none; margin-top: 16px;">
         <h2>DOT Input</h2>
