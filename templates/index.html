@@ -158,20 +158,18 @@
                 </div>
             </div>
 
-            <div class="right">
-                <label for="dot_text"><strong>DOT input</strong></label><br />
-                <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
+            <div class="row buttons">
+                <button type="submit">Process (manual)</button>
+                <a href="/download">
+                    <button type="button">Download</button>
+                </a>
 
-                <div class="row buttons">
-                    <button type="submit">Process (manual)</button>
-                    <a href="/download">
-                        <button type="button">Download</button>
-                    </a>
-
-                    <button type="submit" formaction="/reload_csv" formmethod="post" style="margin-left: 8px;">
-                        Reload CSV
-                    </button>
-                </div>
+                <button type="submit" formaction="/reload_csv" formmethod="post" style="margin-left: 8px;">
+                    Reload CSV
+                </button>
+                <button type="button" id="toggle_dot_btn">
+                    View DOT
+                </button>
             </div>
         </div>
     </form>
@@ -183,6 +181,11 @@
         {% else %}
         <div>(No image yet — click “Process”.)</div>
         {% endif %}
+    </div>
+
+    <div id="dot_container" style="display: none; margin-top: 16px;">
+        <h2>DOT Input</h2>
+        <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
     </div>
 
     <script>
@@ -395,6 +398,21 @@
                     }
                 });
             }
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const btn = document.getElementById("toggle_dot_btn");
+            const container = document.getElementById("dot_container");
+
+            if (!btn || !container) return;
+
+            btn.addEventListener("click", () => {
+                const visible = container.style.display !== "none";
+                container.style.display = visible ? "none" : "block";
+                btn.textContent = visible ? "View DOT" : "Hide DOT";
+            });
         });
     </script>
 </body>
