@@ -227,6 +227,24 @@ def process():
     )
 
 
+@app.post("/process_auto")
+def process_auto():
+    dot_text = request.form.get("dot_text", "")
+
+    if not dot_text.strip():
+        return {"ok": False, "error": "Empty DOT"}, 400
+
+    try:
+        run_dot(dot_text)
+    except Exception as e:
+        return {"ok": False, "error": str(e)}, 400
+
+    return {
+        "ok": True,
+        "image_url": url_for("image") + f"?v={int(os.path.getmtime(OUT_PNG))}",
+    }
+
+
 @app.get("/result")
 def result():
     has_image = os.path.exists(OUT_PNG)

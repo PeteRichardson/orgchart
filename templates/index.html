@@ -36,7 +36,7 @@
         img {
             max-width: 100%;
             height: auto;
-            border: 1px solid #ddd;
+            border: 2px solid #ddd;
             padding: 8px;
             background: #fff;
         }
@@ -71,8 +71,8 @@
 
         th,
         td {
-            border: 1px solid #ddd;
-            padding: 6px;
+            border: 0px solid #ddd;
+            padding: 0 px;
             vertical-align: top;
         }
 
@@ -147,7 +147,7 @@
                 <textarea id="dot_text" name="dot_text">{{ dot_text }}</textarea>
 
                 <div class="row buttons">
-                    <button type="submit">Process</button>
+                    <button type="submit">Process (manual)</button>
                     <a href="/download">
                         <button type="button">Download</button>
                     </a>
@@ -159,11 +159,168 @@
     <div class="preview">
         <h2>Preview</h2>
         {% if image_url %}
-        <img src="{{ image_url }}" alt="Org chart preview" />
+        <img id="preview_img" src="{{ image_url }}" alt="Org chart preview" />
         {% else %}
         <div>(No image yet — click “Process”.)</div>
         {% endif %}
     </div>
+
+    <script>
+        function htmlEscape(s) {
+            return (s ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        function dotStringEscape(s) {
+            // Used inside DOT quoted strings: "..."
+            return (s ?? "").replaceAll("\\", "\\\\").replaceAll('"', '\\"');
+        }
+
+        function buildDotFromTable() {
+            const nameInputs = Array.from(document.querySelectorAll('input[name="name"]'));
+            const titleInputs = Array.from(document.querySelectorAll('input[name="title"]'));
+            const reportsInputs = Array.from(document.querySelectorAll('input[name="reports_to"]'));
+
+            const rows = [];
+            const n = Math.max(nameInputs.length, titleInputs.length, reportsInputs.length);
+
+            for (let i = 0; i < n; i++) {
+                const name = (nameInputs[i]?.value ?? "").trim();
+                const title = (titleInputs[i]?.value ?? "").trim();
+                const reportsTo = (reportsInputs[i]?.value ?? "").trim();
+
+                if (!name && !title && !reportsTo) continue;
+                rows.push({ name, title, reportsTo });
+            }
+
+            // Header (exactly like your Python header)
+            let dot = "";
+            dot += `digraph Org {
+    rankdir=BT;
+    ranksep=1.0;
+    nodesep=0.6;
+    edge [arrowhead=none];
+
+    node [
+        shape=box,
+        style="rounded,filled",
+        fillcolor="#f8f9fa"
+    ];
+
+`;
+
+            // Nodes
+            for (const r of rows) {
+                if (!r.name) continue;
+
+                // Bold name, title not bold
+                // (titles are single-line inputs; if you later switch to textarea, you can split on \n)
+                const label = `<<B>${htmlEscape(r.name)}</B>${r.title ? `<BR/>${htmlEscape(r.title)}` : ""}>`;
+                dot += `    "${dotStringEscape(r.name)}" [label=${label}];\n`;
+            }
+
+            dot += "\n";
+
+            // Edges
+            for (const r of rows) {
+                if (!r.name || !r.reportsTo) continue;
+                dot += `    "${dotStringEscape(r.name)}" -> "${dotStringEscape(r.reportsTo)}";\n`;
+            }
+
+            dot += "}\n";
+            return dot;
+        }
+
+        function updateDotTextarea() {
+            const ta = document.getElementById("dot_text");
+            if (!ta) return;
+            ta.value = buildDotFromTable();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Ensure DOT matches the table immediately (even if server DOT was stale)
+            updateDotTextarea();
+
+            // Update whenever any table cell changes
+            const table = document.querySelector(".tablewrap");
+            if (!table) return;
+
+            table.addEventListener("input", (e) => {
+                if (
+                    e.target &&
+                    (e.target.name === "name" || e.target.name === "title" || e.target.name === "reports_to")
+                ) {
+                    updateDotTextarea();
+                }
+            });
+        });
+    </script>
+
+    <script>
+        let processTimer = null;
+
+        async function autoProcessDot(dotText) {
+            const form = new FormData();
+            form.append("dot_text", dotText);
+
+            try {
+                const resp = await fetch("/process_auto", {
+                    method: "POST",
+                    body: form,
+                });
+
+                const data = await resp.json();
+                if (!data.ok) {
+                    console.warn("dot error:", data.error);
+                    return;
+                }
+
+                const img = document.getElementById("preview_img");
+                if (img) {
+                    img.src = data.image_url;
+                }
+            } catch (err) {
+                console.error("autoProcessDot failed:", err);
+            }
+        }
+
+        function scheduleAutoProcess() {
+            const ta = document.getElementById("dot_text");
+            if (!ta) return;
+
+            // debounce: wait until user stops typing
+            if (processTimer) {
+                clearTimeout(processTimer);
+            }
+
+            processTimer = setTimeout(() => {
+                autoProcessDot(ta.value);
+            }, 300);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            // Process once on load (table → DOT → PNG)
+            scheduleAutoProcess();
+
+            // Re-process whenever the table changes
+            const table = document.querySelector(".tablewrap");
+            if (table) {
+                table.addEventListener("input", (e) => {
+                    if (
+                        e.target &&
+                        (e.target.name === "name" ||
+                            e.target.name === "title" ||
+                            e.target.name === "reports_to")
+                    ) {
+                        scheduleAutoProcess();
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>
