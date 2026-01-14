@@ -55,12 +55,14 @@
         .layout {
             display: flex;
             gap: 18px;
-            align-items: flex-start;
+            align-items: stretch;
         }
 
         .left {
             flex: 1 1 55%;
             min-width: 520px;
+            display: flex;
+            flex-direction: column;
         }
 
         .right {
@@ -87,7 +89,7 @@
         }
 
         .tablewrap {
-            max-height: 520px;
+            flex: 1 1 auto;
             overflow: auto;
             border: 1px solid #ddd;
         }
