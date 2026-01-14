@@ -276,6 +276,33 @@ def download():
     )
 
 
+@app.post("/reload_csv")
+def reload_csv():
+    # Re-read CSV from disk
+    rows = read_org_csv()
+
+    # Regenerate DOT from CSV
+    dot_text = generate_dot_from_table(rows) if rows else DEFAULT_DOT
+
+    # Re-render image (best effort)
+    image_url = None
+    if dot_text.strip():
+        try:
+            run_dot(dot_text)
+            image_url = url_for("image") + f"?v={int(os.path.getmtime(OUT_PNG))}"
+        except Exception as e:
+            flash(f"dot failed after reload: {e}")
+
+    flash("Reloaded org.csv from disk.")
+
+    return render_template(
+        "index.html",
+        rows=rows,
+        dot_text=dot_text,
+        image_url=image_url,
+    )
+
+
 if __name__ == "__main__":
     # 0.0.0.0 so it's reachable outside the container
     app.run(host="0.0.0.0", port=8000, debug=True)
