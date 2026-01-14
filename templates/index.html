@@ -31,6 +31,42 @@
             margin: 0;
         }
 
+        .preview-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            background: #fff;
+            text-decoration: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: #f6f6f6;
+        }
+
+        .btn-secondary {
+            border-color: transparent;
+            background: transparent;
+            text-decoration: underline;
+            padding: 8px 6px;
+        }
+
         .preview {
             margin-top: 18px;
             padding-top: 18px;
@@ -68,6 +104,13 @@
         .right {
             flex: 1 1 45%;
             min-width: 420px;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
         }
 
         table {
@@ -129,8 +172,14 @@
     {% endif %}
     {% endwith %}
 
-
     <div class="preview">
+        <div class="preview-header">
+            <h2>Preview</h2>
+            <div class="preview-actions">
+                <a class="btn" href="/download">Download PNG</a>
+                <button class="btn btn-secondary" type="button" id="toggle_dot_btn">View DOT</button>
+            </div>
+        </div>
         {% if image_url %}
         <img id="preview_img" src="{{ image_url }}" alt="Org chart preview" />
         {% else %}
@@ -138,13 +187,21 @@
         {% endif %}
     </div>
 
+
     <hr>
 
 
     <form action="/process" method="post">
         <div class="layout">
             <div class="left">
-                <strong>Org table (editable)</strong>
+                <div class="table-header">
+                    <h2>Org table (editable)</h2>
+
+                    <button type="submit" formaction="/reload_csv" formmethod="post" class="btn btn-secondary"
+                        title="Discard edits and reload org.csv from disk">
+                        Reload CSV
+                    </button>
+                </div>
                 <div id="validation_msg" class="validation-msg"></div>
                 <div class="tablewrap">
                     <table>
@@ -174,20 +231,6 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
-
-            <div class="row buttons">
-                <button type="submit">Process (manual)</button>
-                <a href="/download">
-                    <button type="button">Download</button>
-                </a>
-
-                <button type="submit" formaction="/reload_csv" formmethod="post" style="margin-left: 8px;">
-                    Reload CSV
-                </button>
-                <button type="button" id="toggle_dot_btn">
-                    View DOT
-                </button>
             </div>
         </div>
     </form>
