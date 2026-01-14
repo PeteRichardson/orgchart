@@ -92,6 +92,21 @@
             width: 100%;
             box-sizing: border-box;
         }
+
+        .validation-msg {
+            margin: 8px 0 10px;
+            font-size: 0.95rem;
+            color: #b00020;
+        }
+
+        .invalid-report-row td {
+            background: #fff0f0;
+        }
+
+        .invalid-report {
+            outline: 2px solid #d33;
+            background: #fff0f0;
+        }
     </style>
 </head>
 
@@ -112,6 +127,7 @@
         <div class="layout">
             <div class="left">
                 <strong>Org table (editable)</strong>
+                <div id="validation_msg" class="validation-msg"></div>
                 <div class="tablewrap">
                     <table>
                         <thead>
@@ -247,6 +263,7 @@
         document.addEventListener("DOMContentLoaded", () => {
             // Ensure DOT matches the table immediately (even if server DOT was stale)
             updateDotTextarea();
+            validateReportsTo();
 
             // Update whenever any table cell changes
             const table = document.querySelector(".tablewrap");
@@ -258,9 +275,64 @@
                     (e.target.name === "name" || e.target.name === "title" || e.target.name === "reports_to")
                 ) {
                     updateDotTextarea();
+                    validateReportsTo();
                 }
             });
         });
+
+        function validateReportsTo() {
+            const tbody = document.querySelector(".tablewrap tbody");
+            if (!tbody) return;
+
+            const trs = Array.from(tbody.querySelectorAll("tr"));
+
+            // Build set of valid names (case-insensitive)
+            const nameSet = new Set();
+            for (const tr of trs) {
+                const name = (tr.querySelector('input[name="name"]')?.value ?? "").trim();
+                if (name) nameSet.add(name.toLowerCase());
+            }
+
+            let invalidCount = 0;
+
+            for (const tr of trs) {
+                tr.classList.remove("invalid-report-row");
+
+                const name = (tr.querySelector('input[name="name"]')?.value ?? "").trim();
+                const repInput = tr.querySelector('input[name="reports_to"]');
+                if (!repInput) continue;
+
+                repInput.classList.remove("invalid-report");
+                repInput.removeAttribute("title");
+
+                const reportsTo = (repInput.value ?? "").trim();
+                if (!reportsTo) continue;
+
+                // Self-report check (optional but helpful)
+                if (name && reportsTo.toLowerCase() === name.toLowerCase()) {
+                    invalidCount++;
+                    tr.classList.add("invalid-report-row");
+                    repInput.classList.add("invalid-report");
+                    repInput.title = `"Reports To" points to self`;
+                    continue;
+                }
+
+                // Unknown manager check
+                if (!nameSet.has(reportsTo.toLowerCase())) {
+                    invalidCount++;
+                    tr.classList.add("invalid-report-row");
+                    repInput.classList.add("invalid-report");
+                    repInput.title = `"Reports To" not found in Name column: ${reportsTo}`;
+                }
+            }
+
+            const msg = document.getElementById("validation_msg");
+            if (msg) {
+                msg.textContent = invalidCount
+                    ? `${invalidCount} row(s) have an unknown “Reports To”.`
+                    : "";
+            }
+        }
     </script>
 
     <script>
