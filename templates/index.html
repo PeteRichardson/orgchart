@@ -180,11 +180,10 @@
                 <button class="btn btn-secondary" type="button" id="toggle_dot_btn">View DOT</button>
             </div>
         </div>
-        {% if image_url %}
-        <img id="preview_img" src="{{ image_url }}" alt="Org chart preview" />
-        {% else %}
-        <div>(No image yet — click “Process”.)</div>
-        {% endif %}
+        <img id="preview_img" src="{{ image_url or '' }}" alt="Org chart preview" {% if not image_url
+            %}style="display:none" {% endif %} />
+        <div id="preview_placeholder" {% if image_url %}style="display:none" {% endif %}>(No image yet — generating…)
+        </div>
     </div>
 
 
@@ -410,8 +409,13 @@
                 }
 
                 const img = document.getElementById("preview_img");
+                const ph = document.getElementById("preview_placeholder");
                 if (img) {
                     img.src = data.image_url;
+                    img.style.display = "block";
+                }
+                if (ph) {
+                    ph.style.display = "none";
                 }
             } catch (err) {
                 console.error("autoProcessDot failed:", err);
