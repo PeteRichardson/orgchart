@@ -1,0 +1,5 @@
+# Real source data: keep out of git
+Marketing Team.*
+
+# Built by make from org.dot
+org.png

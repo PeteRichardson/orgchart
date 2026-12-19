@@ -1,0 +1,28 @@
+Name,Reports To,Title
+Jane Smith,,VP Marketing
+Marcus Bell,Jane Smith,Director of Communications
+Priya Raman,Jane Smith,Deputy Director
+Owen Hart,Jane Smith,Marketing Ops Lead
+Lena Fischer,Jane Smith,Director of Marketing Incentives
+Victor Okafor,Jane Smith,Deputy Director
+Hannah Park,Jane Smith,Website Lead
+Rosa Delgado-Lynch,Jane Smith,Events Lead
+Grace Holloway,Lena Fischer,Deputy Director Marketing Incentives
+Nina Castellano,Lena Fischer,Sr Marketing Manager
+Ruth Abbott,Lena Fischer,Marketing Manager
+Tom Becker,Hannah Park,Website Design
+Ken Nakamura,Hannah Park,Web Backend Dev
+Ivy Marsh,Hannah Park,Web Frontend Dev
+Claire Dunn,Marcus Bell,Communications Manager
+Maya Ortiz,Grace Holloway,Marketing Manager
+Zoe Lambert,Grace Holloway,Marketing Manager
+Ella Montgomery,Priya Raman,Designer
+Paige Whitman,Priya Raman,Marketing Manager
+Leo Navarro,Owen Hart,Marketing Ops  
+Wei Chen,Owen Hart,Marketing Ops  
+Amy Foster,Nina Castellano,Marketing Manager
+Tara Whitfield-Morgan,Nina Castellano,Marketing Manager
+Ryan Gallagher,Victor Okafor,Writer/Editor
+Beth Carver,Victor Okafor,Writer/Editor
+Iris Sullivan,Victor Okafor,Social Media Manager
+Noah Pritchard,Rosa Delgado-Lynch,Events Manager
